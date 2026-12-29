@@ -24,8 +24,6 @@ Para instalar librerias se debe ingresar por terminal a la carpeta "libs"
 
 """
 import requests
-
-import math
 import os
 """
     Obtengo el modulo que fueron invocados
@@ -36,6 +34,8 @@ DEFAULT_READ_TIMEOUT = 60     # segundos para esperar la respuesta
 
 
 def to_seconds(value, default):
+    
+    import math
     
     if value in (None, ""):
         return default
@@ -51,6 +51,7 @@ def to_seconds(value, default):
 
 
 def request(method, url, timeout, **kwargs):
+    import requests
     try:
         return requests.request(method, url, timeout=timeout, **kwargs)
     except requests.exceptions.ConnectTimeout:
@@ -78,11 +79,13 @@ if module == "Download":
             local_filename = r.headers['content-disposition'].split("=")[1]
         
         local_filename = os.path.join(os.sep, *file_folder.split(os.sep),*local_filename.split("/"))
+        
         with open(local_filename, 'wb') as f:
             for chunk in r.iter_content(chunk_size=8192): 
                 if chunk: # filter out keep-alive new chunks
                     f.write(chunk)
                     # f.flush()
+
 
     try:
         SetVar( var_,  local_filename)
