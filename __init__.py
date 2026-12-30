@@ -73,18 +73,22 @@ if module == "Download":
 
     #local_filename = url.split('/')[-1]
     # NOTE the stream=True parameter below
-    with request("get", url, timeout=timeout, stream=True, verify=False) as r:
-        r.raise_for_status()
-        if not local_filename:
-            local_filename = r.headers['content-disposition'].split("=")[1]
-        
-        local_filename = os.path.join(os.sep, *file_folder.split(os.sep),*local_filename.split("/"))
-        
-        with open(local_filename, 'wb') as f:
-            for chunk in r.iter_content(chunk_size=8192): 
-                if chunk: # filter out keep-alive new chunks
-                    f.write(chunk)
-                    # f.flush()
+    
+    try:
+        with request("get", url, timeout=timeout, stream=True, verify=False) as r:
+            r.raise_for_status()
+            if not local_filename:
+                local_filename = r.headers['content-disposition'].split("=")[1]
+            
+            local_filename = os.path.join(os.sep, *file_folder.split(os.sep),*local_filename.split("/"))
+            
+            with open(local_filename, 'wb') as f:
+                for chunk in r.iter_content(chunk_size=8192): 
+                    if chunk: # filter out keep-alive new chunks
+                        f.write(chunk)
+                        # f.flush()
+    except Exception as e:
+        raise Exception(f"Error downloading file: {e}")
 
 
     try:
